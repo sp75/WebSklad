@@ -23,5 +23,7 @@ namespace WebApi.Api.CustomerReturns
         public int RemoteId { get; set; }
         public int? WbillIdOut { get; set; }
         public decimal ReturnedAmount { get; set; }
+        public int? KaId { get; set; }
+        public int? EntId { get; set; }
     }
 }

@@ -15,9 +15,9 @@ namespace WebApi.Api.CustomerReturns
     {
         private readonly Log4netLogger _log = new Log4netLogger("ErrorNotification");
 
-        public List<Guid> GreateReturnToSupplier(Guid customer_id)
+        public Guid? GreateReturnToSupplier(Guid customer_id)
         {
-            var result = new List<Guid>();
+            Guid? result = null;
 
             using (var sp_base = SPDatabase.SPBase())
             {
@@ -94,7 +94,7 @@ namespace WebApi.Api.CustomerReturns
                 if (/*error == 0 && */sp_base.WaybillDet.Any(a => a.WbillId == _wb.WbillId))
                 {
                     _wb.UpdatedAt = DateTime.Now;
-                    result.Add(_wb.Id);
+                    result = _wb.Id;
 
                     sp_base.SaveChanges();
 
@@ -180,7 +180,7 @@ namespace WebApi.Api.CustomerReturns
         public List<GetPosInView> GetPosIn(int pos_in)
         {
                 return db.Database.SqlQuery<GetPosInView>(@"
-                select item.PosId,  item.Amount,   item.Price, item.ReturnAmount, (item.Amount - coalesce( item.ReturnAmount,0 )) Remain
+                select item.PosId,  item.Amount,   item.Price, item.ReturnAmount, (item.Amount - coalesce( item.ReturnAmount,0 )) Remain, item.SupplierId
                 from  
                 (	
                    SELECT wmt.PosId,  
@@ -189,7 +189,8 @@ namespace WebApi.Api.CustomerReturns
                           (SELECT   SUM(wbd_r.Amount) 
                            FROM   dbo.WaybillDet AS wbd_r 
                            INNER JOIN ReturnRel AS rr ON wbd_r.PosId = rr.PosId
-                           WHERE (rr.OutPosId = wmt.SourceId) AND (rr.PPosId = wmt.PosId)) AS ReturnAmount
+                           WHERE (rr.OutPosId = wmt.SourceId) AND (rr.PPosId = wmt.PosId)) AS ReturnAmount,
+                           wmt.SupplierId
 
                     from WMATTURN wmt, WAYBILLLIST, WAYBILLDET  
 	                where wmt.SOURCEID = {0} and WAYBILLDET.posid = wmt.posid 
@@ -215,7 +216,9 @@ namespace WebApi.Api.CustomerReturns
 		 wbd.MatId,
          RemoteCustomerReturned.Id RemoteId,
          RemoteCustomerReturned.WbillIdOut,
-		 RemoteCustomerReturned.Amount ReturnedAmount
+		 RemoteCustomerReturned.Amount ReturnedAmount,
+         wbl.KaId,
+         wbl.EntId
   from WaybillDet wbd
   join WaybillList wbl on wbl.wbillid=wbd.wbillid
   join Materials m on m.matid=wbd.matid

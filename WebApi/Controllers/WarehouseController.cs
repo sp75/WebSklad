@@ -135,7 +135,7 @@ namespace WebApi.Controllers
             FROM v_WayBillOut wb
             inner join[dbo].v_Kagent on wb.KaId = v_Kagent.KaId
             where [OpenStoreAreaId] is not null and WId is not null and LastInventoryDate is not null and wb.IsDelivered = 0 and InTransit = 1
-                  and wb.ShipmentDate < GETDATE() and wb.ShipmentDate > v_Kagent.[LastInventoryDate] and wb.WType = -1 and wb.Checked = 1").ToList();
+                  and wb.ShipmentDate < GETDATE() and wb.ShipmentDate > v_Kagent.[LastInventoryDate] and wb.WType = -1 and wb.Checked = 1 and ISNULL(v_Kagent.SkipAutoMoveMaterialToWh,0) = 0").ToList();
 
             var _repo = new ExecuteWayBill();
             foreach (var item in wb_out_list)

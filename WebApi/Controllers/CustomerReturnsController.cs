@@ -136,11 +136,11 @@ namespace WebApi.Controllers
         public IHttpActionResult CreateReturned()
         {
             var wb_list = new CustomerReturnsRepository().GreateReturnToSupplier(Context.Token.Value);
-            
+
             using (var sp_base = SPDatabase.SPBase())
             {
 
-                if (!wb_list.Any() && !sp_base.RemoteCustomerReturned.Where(w => w.CustomerId == Context.Token.Value && w.WbillId == null && w.OutPosId == null).Any())
+                if (!wb_list.HasValue && !sp_base.RemoteCustomerReturned.Where(w => w.CustomerId == Context.Token.Value && w.WbillId == null && w.OutPosId == null).Any())
                 {
                     return Ok(false);
                 }
@@ -165,8 +165,9 @@ namespace WebApi.Controllers
                 sp_base.SaveChanges();
 
 
-                foreach (var pos_out in new CustomerReturnsRepository().GetReturnetPosOut(Context.Token.Value).Where(w=> w.WbillIdOut != null).ToList())
+                foreach (var pos_out in new CustomerReturnsRepository().GetReturnetPosOut(Context.Token.Value).Where(w => w.WbillIdOut != null).ToList())
                 {
+                    _wb.EntId = pos_out.EntId;
                     bool stop = false;
                     int num = 1;
                     decimal amount = pos_out.RemoteAmount;
@@ -243,10 +244,11 @@ namespace WebApi.Controllers
                 {
                     _wb.UpdatedAt = DateTime.Now;
 
-                    foreach (var i in wb_list)
+                    if (wb_list.HasValue)
                     {
-                        sp_base.DocRels.Add(new DocRels { OriginatorId = i, RelOriginatorId = _wb.Id });
+                        sp_base.DocRels.Add(new DocRels { OriginatorId = wb_list.Value, RelOriginatorId = _wb.Id });
                     }
+
                 }
                 else
                 {
