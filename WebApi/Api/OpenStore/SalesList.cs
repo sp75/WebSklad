@@ -13,6 +13,7 @@ namespace WebApi.Api.OpenStore
         public int SESSID { get; set; }
         public int SAREAID { get; set; }
         public int SYSTEMID { get; set; }
+        public int WORKDAYID { get; set; }
         public DateTime SessionStartDate { get; set; }
         public int MatId { get; set; }
         public decimal Amount { get; set; }

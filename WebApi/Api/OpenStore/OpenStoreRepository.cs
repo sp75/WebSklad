@@ -34,6 +34,7 @@ namespace WebApi.Api.OpenStore
  ,v_Sales.SYSTEMID
  ,v_Sales.SessionStartDate
  ,m.MatId
+ ,v_Sales.WORKDAYID
  ,SUM(v_Sales.AMOUNT) Amount
  ,SUM(v_Sales.TOTAL) Total
  ,AVG(v_Sales.PRICE) Price
@@ -41,9 +42,9 @@ FROM [BK_OS].[Tranzit_OS].[dbo].[v_Sales]
 inner join Materials m on m.MatId = v_Sales.ARTID
 left outer join  [BK_OS].[Tranzit_OS].[dbo].SESS_EXPORT on SESS_EXPORT.SESSID = v_Sales.SESSID and SESS_EXPORT.SYSTEMID = v_Sales.SYSTEMID and SESS_EXPORT.SAREAID = v_Sales.SAREAID
 WHERE SESSEND IS NOT null and  v_Sales.SAREAID = {0} AND coalesce( m.Archived,0) = 0 and SessionStartDate > {1} and  SESS_EXPORT.SYSTEMID is null and m.TypeId in (1,5,6) and v_Sales.SALESTAG = 0 and ISNULL(m.SkipSalesImport, 0) = 0
-GROUP BY [v_Sales].SESSID,v_Sales.SAREAID, ARTID, ARTCODE, ARTNAME,SessionStartDate, v_Sales.[SYSTEMID], m.MatId", area_id, last_inventory_date).ToList();
+GROUP BY [v_Sales].SESSID,v_Sales.SAREAID, ARTID, ARTCODE, ARTNAME,SessionStartDate, v_Sales.[SYSTEMID], m.MatId, v_Sales.WORKDAYID", area_id, last_inventory_date).ToList();
 
-                    foreach (var mat_sales_item in ka_sales_out.GroupBy(g => new { g.SESSID, g.SYSTEMID, g.SessionStartDate, g.SAREAID }).ToList())
+                    foreach (var mat_sales_item in ka_sales_out.GroupBy(g => new { g.SESSID, g.SYSTEMID, g.SessionStartDate, g.SAREAID , g.WORKDAYID}).ToList())
                     {
                         // КРИТИЧНО #1: Подвійна перевірка (Double-check) перед початком створення накладної.
                         // Якщо за той час, поки виконувався перший великий SQL-запит, інший потік вже закрив цю сесію — пропускаємо її.
@@ -57,6 +58,13 @@ GROUP BY [v_Sales].SESSID,v_Sales.SAREAID, ARTID, ARTCODE, ARTNAME,SessionStartD
                             if (alreadyExported)
                             {
                                 _log.LogInfo($"Сесія SESSID:{mat_sales_item.Key.SESSID} вже була імпортована іншим потоком. Пропускаємо.");
+                                continue;
+                            }
+
+                            var is_work_day_end= tr_os_db_check.v_WORKDAYEND.Where(w => w.WORKDAYID == mat_sales_item.Key.WORKDAYID && w.SYSTEMID == mat_sales_item.Key.SYSTEMID && w.SAREAID == mat_sales_item.Key.SAREAID).ToList();
+                            if(!is_work_day_end.Any() || is_work_day_end.Max(m=> m.SALESCOUNT) != is_work_day_end.Sum(s=> s.RealalesCount))
+                            {
+                                _log.LogInfo($"Сесія SESSID:{mat_sales_item.Key.SESSID};SYSTEMID:{mat_sales_item.Key.SYSTEMID};SAREAID:{mat_sales_item.Key.SAREAID} ще не всі продажі завантажились з каси. Пропускаємо.");
                                 continue;
                             }
                         }
