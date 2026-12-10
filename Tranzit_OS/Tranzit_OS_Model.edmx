@@ -13,6 +13,13 @@
           <Property Name="NAME" Type="nvarchar" MaxLength="50" />
           <Property Name="SAREAID" Type="int" />
           <Property Name="IS_ACTIVE" Type="bit" />
+          <Property Name="EXTRA_PAY" Type="numeric" Precision="10" Scale="2" />
+          <Property Name="BASE_DAILY_PAY" Type="numeric" Precision="10" Scale="2" />
+          <Property Name="PHONE" Type="nvarchar" MaxLength="20" />
+          <Property Name="IPN" Type="nvarchar" MaxLength="20" />
+          <Property Name="ADVANCE_AMOUNT" Type="numeric" Precision="10" Scale="2" />
+          <Property Name="JOB_TYPE" Type="int" />
+          <Property Name="EMPLOYMENT_TYPE" Type="nvarchar" MaxLength="50" />
         </EntityType>
         <EntityType Name="SESS_EXPORT">
           <Key>
@@ -188,6 +195,7 @@
           <Property Name="SAREAADDR" Type="nvarchar" MaxLength="100" />
           <Property Name="ARTSNAME" Type="nvarchar" MaxLength="50" />
           <Property Name="SALESTAG" Type="int" Nullable="false" />
+          <Property Name="WORKDAYID" Type="int" />
         </EntityType>
         <!--Ошибки, обнаруженные при создании:
 предупреждение 6002: В таблице или представлении "Tranzit_OS.dbo.v_SESS" не определен первичный ключ. Ключ был выведен, а определение таблицы или представления было создано в режиме только для чтения.-->
@@ -203,6 +211,25 @@
           <Property Name="SAREAID" Type="int" Nullable="false" />
           <Property Name="SESSSTART" Type="varchar" MaxLength="14" Nullable="false" />
           <Property Name="SESSEND" Type="varchar" MaxLength="14" />
+        </EntityType>
+        <!--Ошибки, обнаруженные при создании:
+предупреждение 6002: В таблице или представлении "Tranzit_OS.dbo.v_WORKDAYEND" не определен первичный ключ. Ключ был выведен, а определение таблицы или представления было создано в режиме только для чтения.-->
+        <EntityType Name="v_WORKDAYEND">
+          <Key>
+            <PropertyRef Name="SALESCOUNT" />
+            <PropertyRef Name="SAREAID" />
+            <PropertyRef Name="SYSTEMID" />
+            <PropertyRef Name="WORKDAYID" />
+            <PropertyRef Name="WORKDAYEND" />
+            <PropertyRef Name="SESSID" />
+          </Key>
+          <Property Name="RealSalesCount" Type="int" />
+          <Property Name="SALESCOUNT" Type="int" Nullable="false" />
+          <Property Name="SAREAID" Type="int" Nullable="false" />
+          <Property Name="SYSTEMID" Type="int" Nullable="false" />
+          <Property Name="WORKDAYID" Type="int" Nullable="false" />
+          <Property Name="WORKDAYEND" Type="varchar" MaxLength="14" Nullable="false" />
+          <Property Name="SESSID" Type="int" Nullable="false" />
         </EntityType>
         <Association Name="FK_ShiftCashiers_Cashiers">
           <End Role="Cashiers" Type="Self.Cashiers" Multiplicity="0..1" />
@@ -316,7 +343,8 @@
     [v_Sales].[ENTITYSALESTIME] AS [ENTITYSALESTIME], 
     [v_Sales].[SAREAADDR] AS [SAREAADDR], 
     [v_Sales].[ARTSNAME] AS [ARTSNAME], 
-    [v_Sales].[SALESTAG] AS [SALESTAG]
+    [v_Sales].[SALESTAG] AS [SALESTAG], 
+    [v_Sales].[WORKDAYID] AS [WORKDAYID]
     FROM [dbo].[v_Sales] AS [v_Sales]</DefiningQuery>
           </EntitySet>
           <EntitySet Name="v_SESS" EntityType="Self.v_SESS" store:Type="Views" store:Schema="dbo">
@@ -327,6 +355,17 @@
     [v_SESS].[SESSSTART] AS [SESSSTART], 
     [v_SESS].[SESSEND] AS [SESSEND]
     FROM [dbo].[v_SESS] AS [v_SESS]</DefiningQuery>
+          </EntitySet>
+          <EntitySet Name="v_WORKDAYEND" EntityType="Self.v_WORKDAYEND" store:Type="Views" store:Schema="dbo">
+            <DefiningQuery>SELECT 
+    [v_WORKDAYEND].[RealSalesCount] AS [RealSalesCount], 
+    [v_WORKDAYEND].[SALESCOUNT] AS [SALESCOUNT], 
+    [v_WORKDAYEND].[SAREAID] AS [SAREAID], 
+    [v_WORKDAYEND].[SYSTEMID] AS [SYSTEMID], 
+    [v_WORKDAYEND].[WORKDAYID] AS [WORKDAYID], 
+    [v_WORKDAYEND].[WORKDAYEND] AS [WORKDAYEND], 
+    [v_WORKDAYEND].[SESSID] AS [SESSID]
+    FROM [dbo].[v_WORKDAYEND] AS [v_WORKDAYEND]</DefiningQuery>
           </EntitySet>
           <AssociationSet Name="FK_ShiftCashiers_Cashiers" Association="Self.FK_ShiftCashiers_Cashiers">
             <End Role="Cashiers" EntitySet="Cashiers" />
@@ -349,15 +388,16 @@
           <EntitySet Name="v_ReturnSales" EntityType="Tranzit_OSModel.v_ReturnSales" />
           <EntitySet Name="v_Sales" EntityType="Tranzit_OSModel.v_Sales" />
           <EntitySet Name="SESS_PAYMENT_EXPORT" EntityType="Tranzit_OSModel.SESS_PAYMENT_EXPORT" />
-          <EntitySet Name="Cashiers" EntityType="Tranzit_OSModel.Cashiers" />
           <EntitySet Name="ShiftCashiers" EntityType="Tranzit_OSModel.ShiftCashiers" />
           <EntitySet Name="Shifts" EntityType="Tranzit_OSModel.Shifts" />
-          <AssociationSet Name="FK_ShiftCashiers_Cashiers" Association="Tranzit_OSModel.FK_ShiftCashiers_Cashiers">
-            <End Role="Cashiers" EntitySet="Cashiers" />
-            <End Role="ShiftCashiers" EntitySet="ShiftCashiers" />
-          </AssociationSet>
           <AssociationSet Name="FK_ShiftCashiers_Shifts" Association="Tranzit_OSModel.FK_ShiftCashiers_Shifts">
             <End Role="Shifts" EntitySet="Shifts" />
+            <End Role="ShiftCashiers" EntitySet="ShiftCashiers" />
+          </AssociationSet>
+          <EntitySet Name="v_WORKDAYEND" EntityType="Tranzit_OSModel.v_WORKDAYEND" />
+          <EntitySet Name="Cashiers" EntityType="Tranzit_OSModel.Cashiers" />
+          <AssociationSet Name="FK_ShiftCashiers_Cashiers" Association="Tranzit_OSModel.FK_ShiftCashiers_Cashiers">
+            <End Role="Cashiers" EntitySet="Cashiers" />
             <End Role="ShiftCashiers" EntitySet="ShiftCashiers" />
           </AssociationSet>
         </EntityContainer>
@@ -515,6 +555,7 @@
           <Property Name="SAREAADDR" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
           <Property Name="ARTSNAME" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
           <Property Name="SALESTAG" Type="Int32" Nullable="false" />
+          <Property Name="WORKDAYID" Type="Int32" />
         </EntityType>
         <EntityType Name="SESS_PAYMENT_EXPORT">
           <Key>
@@ -527,16 +568,6 @@
           <Property Name="SAREAID" Type="Int32" Nullable="false" />
           <Property Name="CREATED_AT" Type="DateTime" Precision="3" />
         </EntityType>
-        <EntityType Name="Cashiers">
-          <Key>
-            <PropertyRef Name="ID" />
-          </Key>
-          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="NAME" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
-          <Property Name="SAREAID" Type="Int32" />
-          <Property Name="IS_ACTIVE" Type="Boolean" />
-          <NavigationProperty Name="ShiftCashiers" Relationship="Tranzit_OSModel.FK_ShiftCashiers_Cashiers" FromRole="Cashiers" ToRole="ShiftCashiers" />
-        </EntityType>
         <EntityType Name="ShiftCashiers">
           <Key>
             <PropertyRef Name="ID" />
@@ -544,8 +575,8 @@
           <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
           <Property Name="SHIFTID" Type="Int32" />
           <Property Name="CASHIERID" Type="Int32" />
-          <NavigationProperty Name="Cashiers" Relationship="Tranzit_OSModel.FK_ShiftCashiers_Cashiers" FromRole="ShiftCashiers" ToRole="Cashiers" />
           <NavigationProperty Name="Shifts" Relationship="Tranzit_OSModel.FK_ShiftCashiers_Shifts" FromRole="ShiftCashiers" ToRole="Shifts" />
+          <NavigationProperty Name="Cashiers" Relationship="Tranzit_OSModel.FK_ShiftCashiers_Cashiers" FromRole="ShiftCashiers" ToRole="Cashiers" />
         </EntityType>
         <EntityType Name="Shifts">
           <Key>
@@ -556,18 +587,6 @@
           <Property Name="WORKDAYSTART" Type="String" MaxLength="14" FixedLength="false" Unicode="false" />
           <NavigationProperty Name="ShiftCashiers" Relationship="Tranzit_OSModel.FK_ShiftCashiers_Shifts" FromRole="Shifts" ToRole="ShiftCashiers" />
         </EntityType>
-        <Association Name="FK_ShiftCashiers_Cashiers">
-          <End Type="Tranzit_OSModel.Cashiers" Role="Cashiers" Multiplicity="0..1" />
-          <End Type="Tranzit_OSModel.ShiftCashiers" Role="ShiftCashiers" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Cashiers">
-              <PropertyRef Name="ID" />
-            </Principal>
-            <Dependent Role="ShiftCashiers">
-              <PropertyRef Name="CASHIERID" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
         <Association Name="FK_ShiftCashiers_Shifts">
           <End Type="Tranzit_OSModel.Shifts" Role="Shifts" Multiplicity="0..1" />
           <End Type="Tranzit_OSModel.ShiftCashiers" Role="ShiftCashiers" Multiplicity="*" />
@@ -577,6 +596,52 @@
             </Principal>
             <Dependent Role="ShiftCashiers">
               <PropertyRef Name="SHIFTID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="v_WORKDAYEND">
+          <Key>
+            <PropertyRef Name="SALESCOUNT" />
+            <PropertyRef Name="SAREAID" />
+            <PropertyRef Name="SYSTEMID" />
+            <PropertyRef Name="WORKDAYID" />
+            <PropertyRef Name="WORKDAYEND" />
+            <PropertyRef Name="SESSID" />
+          </Key>
+          <Property Name="RealSalesCount" Type="Int32" />
+          <Property Name="SALESCOUNT" Type="Int32" Nullable="false" />
+          <Property Name="SAREAID" Type="Int32" Nullable="false" />
+          <Property Name="SYSTEMID" Type="Int32" Nullable="false" />
+          <Property Name="WORKDAYID" Type="Int32" Nullable="false" />
+          <Property Name="WORKDAYEND" Type="String" Nullable="false" MaxLength="14" FixedLength="false" Unicode="false" />
+          <Property Name="SESSID" Type="Int32" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Cashiers">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="NAME" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="SAREAID" Type="Int32" />
+          <Property Name="IS_ACTIVE" Type="Boolean" />
+          <Property Name="EXTRA_PAY" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="BASE_DAILY_PAY" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="PHONE" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="IPN" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="ADVANCE_AMOUNT" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="JOB_TYPE" Type="Int32" />
+          <Property Name="EMPLOYMENT_TYPE" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="ShiftCashiers" Relationship="Tranzit_OSModel.FK_ShiftCashiers_Cashiers" FromRole="Cashiers" ToRole="ShiftCashiers" />
+        </EntityType>
+        <Association Name="FK_ShiftCashiers_Cashiers">
+          <End Type="Tranzit_OSModel.Cashiers" Role="Cashiers" Multiplicity="0..1" />
+          <End Type="Tranzit_OSModel.ShiftCashiers" Role="ShiftCashiers" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Cashiers">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="ShiftCashiers">
+              <PropertyRef Name="CASHIERID" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -677,6 +742,7 @@
           <EntitySetMapping Name="v_Sales">
             <EntityTypeMapping TypeName="Tranzit_OSModel.v_Sales">
               <MappingFragment StoreEntitySet="v_Sales">
+                <ScalarProperty Name="WORKDAYID" ColumnName="WORKDAYID" />
                 <ScalarProperty Name="SALESTAG" ColumnName="SALESTAG" />
                 <ScalarProperty Name="ARTSNAME" ColumnName="ARTSNAME" />
                 <ScalarProperty Name="SAREAADDR" ColumnName="SAREAADDR" />
@@ -717,16 +783,6 @@
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
-          <EntitySetMapping Name="Cashiers">
-            <EntityTypeMapping TypeName="Tranzit_OSModel.Cashiers">
-              <MappingFragment StoreEntitySet="Cashiers">
-                <ScalarProperty Name="IS_ACTIVE" ColumnName="IS_ACTIVE" />
-                <ScalarProperty Name="SAREAID" ColumnName="SAREAID" />
-                <ScalarProperty Name="NAME" ColumnName="NAME" />
-                <ScalarProperty Name="ID" ColumnName="ID" />
-              </MappingFragment>
-            </EntityTypeMapping>
-          </EntitySetMapping>
           <EntitySetMapping Name="ShiftCashiers">
             <EntityTypeMapping TypeName="Tranzit_OSModel.ShiftCashiers">
               <MappingFragment StoreEntitySet="ShiftCashiers">
@@ -741,6 +797,36 @@
               <MappingFragment StoreEntitySet="Shifts">
                 <ScalarProperty Name="WORKDAYSTART" ColumnName="WORKDAYSTART" />
                 <ScalarProperty Name="SAREAID" ColumnName="SAREAID" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="v_WORKDAYEND">
+            <EntityTypeMapping TypeName="Tranzit_OSModel.v_WORKDAYEND">
+              <MappingFragment StoreEntitySet="v_WORKDAYEND">
+                <ScalarProperty Name="SESSID" ColumnName="SESSID" />
+                <ScalarProperty Name="WORKDAYEND" ColumnName="WORKDAYEND" />
+                <ScalarProperty Name="WORKDAYID" ColumnName="WORKDAYID" />
+                <ScalarProperty Name="SYSTEMID" ColumnName="SYSTEMID" />
+                <ScalarProperty Name="SAREAID" ColumnName="SAREAID" />
+                <ScalarProperty Name="SALESCOUNT" ColumnName="SALESCOUNT" />
+                <ScalarProperty Name="RealSalesCount" ColumnName="RealSalesCount" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Cashiers">
+            <EntityTypeMapping TypeName="Tranzit_OSModel.Cashiers">
+              <MappingFragment StoreEntitySet="Cashiers">
+                <ScalarProperty Name="EMPLOYMENT_TYPE" ColumnName="EMPLOYMENT_TYPE" />
+                <ScalarProperty Name="JOB_TYPE" ColumnName="JOB_TYPE" />
+                <ScalarProperty Name="ADVANCE_AMOUNT" ColumnName="ADVANCE_AMOUNT" />
+                <ScalarProperty Name="IPN" ColumnName="IPN" />
+                <ScalarProperty Name="PHONE" ColumnName="PHONE" />
+                <ScalarProperty Name="BASE_DAILY_PAY" ColumnName="BASE_DAILY_PAY" />
+                <ScalarProperty Name="EXTRA_PAY" ColumnName="EXTRA_PAY" />
+                <ScalarProperty Name="IS_ACTIVE" ColumnName="IS_ACTIVE" />
+                <ScalarProperty Name="SAREAID" ColumnName="SAREAID" />
+                <ScalarProperty Name="NAME" ColumnName="NAME" />
                 <ScalarProperty Name="ID" ColumnName="ID" />
               </MappingFragment>
             </EntityTypeMapping>

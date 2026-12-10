@@ -24,6 +24,13 @@ namespace Tranzit_OS
         public string NAME { get; set; }
         public Nullable<int> SAREAID { get; set; }
         public Nullable<bool> IS_ACTIVE { get; set; }
+        public Nullable<decimal> EXTRA_PAY { get; set; }
+        public Nullable<decimal> BASE_DAILY_PAY { get; set; }
+        public string PHONE { get; set; }
+        public string IPN { get; set; }
+        public Nullable<decimal> ADVANCE_AMOUNT { get; set; }
+        public Nullable<int> JOB_TYPE { get; set; }
+        public string EMPLOYMENT_TYPE { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<ShiftCashiers> ShiftCashiers { get; set; }

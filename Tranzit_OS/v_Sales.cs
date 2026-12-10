@@ -41,5 +41,6 @@ namespace Tranzit_OS
         public string SAREAADDR { get; set; }
         public string ARTSNAME { get; set; }
         public int SALESTAG { get; set; }
+        public Nullable<int> WORKDAYID { get; set; }
     }
 }

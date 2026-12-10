@@ -18,7 +18,7 @@ namespace Tranzit_OS
         public Nullable<int> SHIFTID { get; set; }
         public Nullable<int> CASHIERID { get; set; }
     
-        public virtual Cashiers Cashiers { get; set; }
         public virtual Shifts Shifts { get; set; }
+        public virtual Cashiers Cashiers { get; set; }
     }
 }

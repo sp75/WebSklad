@@ -62,7 +62,7 @@ GROUP BY [v_Sales].SESSID,v_Sales.SAREAID, ARTID, ARTCODE, ARTNAME,SessionStartD
                             }
 
                             var is_work_day_end= tr_os_db_check.v_WORKDAYEND.Where(w => w.WORKDAYID == mat_sales_item.Key.WORKDAYID && w.SYSTEMID == mat_sales_item.Key.SYSTEMID && w.SAREAID == mat_sales_item.Key.SAREAID).ToList();
-                            if(!is_work_day_end.Any() || is_work_day_end.Max(m=> m.SALESCOUNT) != is_work_day_end.Sum(s=> s.RealalesCount))
+                            if(!is_work_day_end.Any() || is_work_day_end.Max(m=> m.SALESCOUNT) != is_work_day_end.Sum(s=> s.RealSalesCount))
                             {
                                 _log.LogInfo($"Сесія SESSID:{mat_sales_item.Key.SESSID};SYSTEMID:{mat_sales_item.Key.SYSTEMID};SAREAID:{mat_sales_item.Key.SAREAID} ще не всі продажі завантажились з каси. Пропускаємо.");
                                 continue;
