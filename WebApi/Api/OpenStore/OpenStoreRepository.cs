@@ -40,6 +40,7 @@ namespace WebApi.Api.OpenStore
  ,AVG(v_Sales.PRICE) Price
 FROM [BK_OS].[Tranzit_OS].[dbo].[v_Sales]
 inner join Materials m on m.MatId = v_Sales.ARTID
+inner join [BK_OS].[Tranzit_OS].[dbo].WORKDAYEND we on v_Sales.sareaid=we.sareaid and v_Sales.systemid=we.systemid and v_Sales.WORKDAYID=we.WORKDAYID
 left outer join  [BK_OS].[Tranzit_OS].[dbo].SESS_EXPORT on SESS_EXPORT.SESSID = v_Sales.SESSID and SESS_EXPORT.SYSTEMID = v_Sales.SYSTEMID and SESS_EXPORT.SAREAID = v_Sales.SAREAID
 WHERE SESSEND IS NOT null and  v_Sales.SAREAID = {0} AND coalesce( m.Archived,0) = 0 and SessionStartDate > {1} and  SESS_EXPORT.SYSTEMID is null and m.TypeId in (1,5,6) and v_Sales.SALESTAG = 0 and ISNULL(m.SkipSalesImport, 0) = 0
 GROUP BY [v_Sales].SESSID,v_Sales.SAREAID, ARTID, ARTCODE, ARTNAME,SessionStartDate, v_Sales.[SYSTEMID], m.MatId, v_Sales.WORKDAYID", area_id, last_inventory_date).ToList();
