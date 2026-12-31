@@ -571,7 +571,7 @@ GROUP BY v_ReturnSales.SESSID, v_ReturnSales.SAREAID, ARTID, ARTCODE, ARTNAME, S
             inner join CashDesks on CashDesks.KaId = v_Payment.SAREAID
             inner join v_Kagent on v_Kagent.KaId =  CashDesks.KaId 
             left outer join [BK_OS].[Tranzit_OS].[dbo].SESS_PAYMENT_EXPORT on SESS_PAYMENT_EXPORT.SESSID = [v_Payment].SESSID and SESS_PAYMENT_EXPORT.SYSTEMID = [v_Payment].SYSTEMID and SESS_PAYMENT_EXPORT.SAREAID = [v_Payment].SAREAID
-            where [SESSEND] is not null and SALESTYPE in (0,4) and SessionStartDate > GETDATE() -2 and SESS_PAYMENT_EXPORT.SYSTEMID is null 
+            where [SESSEND] is not null and SALESTYPE in (0,4) and SessionStartDate > GETDATE() -10 and SESS_PAYMENT_EXPORT.SYSTEMID is null 
                    and v_Kagent.[OpenStoreAreaId] is not null and v_Kagent.WId is not null and v_Kagent.PTypeId is not null and v_Kagent.KType = 4
             group by CashDesks.CashId, [v_Payment].SESSID, [v_Payment].SessionStartDate, [v_Payment].SYSTEMID, [v_Payment].[SAREAID], v_Kagent.EnterpriseId").ToList();
 

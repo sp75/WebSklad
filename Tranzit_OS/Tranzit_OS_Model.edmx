@@ -70,8 +70,8 @@
           <Property Name="SAREAID" Type="int" />
           <Property Name="WORKDAYSTART" Type="varchar" MaxLength="14" />
         </EntityType>
-        <!--Ошибки, обнаруженные при создании:
-предупреждение 6002: В таблице или представлении "Tranzit_OS.dbo.v_Payment" не определен первичный ключ. Ключ был выведен, а определение таблицы или представления было создано в режиме только для чтения.-->
+        <!--Errors Found During Generation:
+warning 6002: The table/view 'Tranzit_OS.dbo.v_Payment' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
         <EntityType Name="v_Payment">
           <Key>
             <PropertyRef Name="SAREANAME" />
@@ -106,8 +106,8 @@
           <Property Name="SAREAADDR" Type="nvarchar" MaxLength="100" />
           <Property Name="SessionStartDate" Type="datetime" />
         </EntityType>
-        <!--Ошибки, обнаруженные при создании:
-предупреждение 6002: В таблице или представлении "Tranzit_OS.dbo.v_ReturnSales" не определен первичный ключ. Ключ был выведен, а определение таблицы или представления было создано в режиме только для чтения.-->
+        <!--Errors Found During Generation:
+warning 6002: The table/view 'Tranzit_OS.dbo.v_ReturnSales' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
         <EntityType Name="v_ReturnSales">
           <Key>
             <PropertyRef Name="SAREANAME" />
@@ -149,8 +149,8 @@
           <Property Name="FiscalReceipt" Type="int" Nullable="false" />
           <Property Name="SALESTYPE" Type="int" />
         </EntityType>
-        <!--Ошибки, обнаруженные при создании:
-предупреждение 6002: В таблице или представлении "Tranzit_OS.dbo.v_Sales" не определен первичный ключ. Ключ был выведен, а определение таблицы или представления было создано в режиме только для чтения.-->
+        <!--Errors Found During Generation:
+warning 6002: The table/view 'Tranzit_OS.dbo.v_Sales' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
         <EntityType Name="v_Sales">
           <Key>
             <PropertyRef Name="SAREANAME" />
@@ -197,8 +197,8 @@
           <Property Name="SALESTAG" Type="int" Nullable="false" />
           <Property Name="WORKDAYID" Type="int" />
         </EntityType>
-        <!--Ошибки, обнаруженные при создании:
-предупреждение 6002: В таблице или представлении "Tranzit_OS.dbo.v_SESS" не определен первичный ключ. Ключ был выведен, а определение таблицы или представления было создано в режиме только для чтения.-->
+        <!--Errors Found During Generation:
+warning 6002: The table/view 'Tranzit_OS.dbo.v_SESS' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
         <EntityType Name="v_SESS">
           <Key>
             <PropertyRef Name="SESSID" />
@@ -211,9 +211,11 @@
           <Property Name="SAREAID" Type="int" Nullable="false" />
           <Property Name="SESSSTART" Type="varchar" MaxLength="14" Nullable="false" />
           <Property Name="SESSEND" Type="varchar" MaxLength="14" />
+          <Property Name="SALESCOUNT" Type="int" />
+          <Property Name="WORKDAYEND" Type="varchar" MaxLength="14" />
         </EntityType>
-        <!--Ошибки, обнаруженные при создании:
-предупреждение 6002: В таблице или представлении "Tranzit_OS.dbo.v_WORKDAYEND" не определен первичный ключ. Ключ был выведен, а определение таблицы или представления было создано в режиме только для чтения.-->
+        <!--Errors Found During Generation:
+warning 6002: The table/view 'Tranzit_OS.dbo.v_WORKDAYEND' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
         <EntityType Name="v_WORKDAYEND">
           <Key>
             <PropertyRef Name="SALESCOUNT" />
@@ -353,7 +355,9 @@
     [v_SESS].[SYSTEMID] AS [SYSTEMID], 
     [v_SESS].[SAREAID] AS [SAREAID], 
     [v_SESS].[SESSSTART] AS [SESSSTART], 
-    [v_SESS].[SESSEND] AS [SESSEND]
+    [v_SESS].[SESSEND] AS [SESSEND], 
+    [v_SESS].[SALESCOUNT] AS [SALESCOUNT], 
+    [v_SESS].[WORKDAYEND] AS [WORKDAYEND]
     FROM [dbo].[v_SESS] AS [v_SESS]</DefiningQuery>
           </EntitySet>
           <EntitySet Name="v_WORKDAYEND" EntityType="Self.v_WORKDAYEND" store:Type="Views" store:Schema="dbo">
@@ -413,6 +417,8 @@
           <Property Name="SAREAID" Type="Int32" Nullable="false" />
           <Property Name="SESSSTART" Type="String" Nullable="false" MaxLength="14" FixedLength="false" Unicode="false" />
           <Property Name="SESSEND" Type="String" MaxLength="14" FixedLength="false" Unicode="false" />
+          <Property Name="SALESCOUNT" Type="Int32" />
+          <Property Name="WORKDAYEND" Type="String" MaxLength="14" FixedLength="false" Unicode="false" />
         </EntityType>
         <EntityType Name="SESS_EXPORT">
           <Key>
@@ -654,6 +660,8 @@
           <EntitySetMapping Name="v_SESS">
             <EntityTypeMapping TypeName="Tranzit_OSModel.v_SESS">
               <MappingFragment StoreEntitySet="v_SESS">
+                <ScalarProperty Name="WORKDAYEND" ColumnName="WORKDAYEND" />
+                <ScalarProperty Name="SALESCOUNT" ColumnName="SALESCOUNT" />
                 <ScalarProperty Name="SESSEND" ColumnName="SESSEND" />
                 <ScalarProperty Name="SESSSTART" ColumnName="SESSSTART" />
                 <ScalarProperty Name="SAREAID" ColumnName="SAREAID" />

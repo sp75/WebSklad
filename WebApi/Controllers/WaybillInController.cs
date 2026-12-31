@@ -225,7 +225,7 @@ namespace WebApi.Controllers
         }
 
 
-        [HttpGet, Route("{wbill_id}/execute")]
+   /*     [HttpGet, Route("{wbill_id}/execute")]
         public bool ExecuteWaybill(int wbill_id, bool pay_document=false)
         {
             bool result_exe = true;
@@ -265,6 +265,76 @@ namespace WebApi.Controllers
                 }
 
                 sp_base.RecalcKaSaldo(wb_in.KaId.Value);
+
+                return result_exe;
+            }
+        }*/
+
+        [HttpGet, Route("{wbill_id}/execute")]
+        public bool ExecuteWaybill(int wbill_id, bool pay_document = false)
+        {
+            bool result_exe = true;
+
+            using (var sp_base = SPDatabase.SPBase())
+            {
+                var wb_in = sp_base.WaybillList.Find(wbill_id);
+                if (wb_in == null)
+                {
+                    result_exe = false;
+                    return result_exe;
+                }
+
+                var details = sp_base.WaybillDet.Where(w => w.WbillId == wbill_id).ToList();
+                if (details.Count == 0)
+                {
+                    result_exe = false;
+                    return result_exe;
+                }
+
+                // повторний виклик після обриву зв'язку: вдруге не проводимо
+                if (wb_in.Checked == 1)
+                {
+                    var posIds = details.Select(s => s.PosId).ToList();
+                    result_exe = sp_base.WMatTurn.Count(t => posIds.Contains(t.PosId) && t.TurnType == 1) >= details.Count;
+                    return result_exe;
+                }
+
+                foreach (var det_item in details)
+                {
+                    sp_base.WMatTurn.Add(new WMatTurn
+                    {
+                        PosId = det_item.PosId,
+                        WId = det_item.WId.Value,
+                        MatId = det_item.MatId,
+                        OnDate = det_item.OnDate.Value,
+                        TurnType = 1,
+                        Amount = det_item.Amount,
+                        SourceId = det_item.PosId
+                    });
+                }
+                sp_base.SaveChanges();
+
+                wb_in.Checked = 1;
+                sp_base.SaveChanges();
+
+                sp_base.Entry(wb_in).Reload();
+
+                if (pay_document && wb_in.SummInCurr.HasValue)
+                {
+                    var rep = new CustomerPaymentsRepository();
+
+                    var new_pd = rep.NewPayDocOut(Context.Token, wb_in.SummInCurr.Value, 1, wb_in.KaId, wb_in.Notes);
+                    if (new_pd != null)
+                    {
+                        sp_base.DocRels.Add(new DocRels { OriginatorId = wb_in.Id, RelOriginatorId = new_pd.Id });
+                        sp_base.SaveChanges();
+                    }
+                }
+
+                if (wb_in.KaId.HasValue)
+                {
+                    sp_base.RecalcKaSaldo(wb_in.KaId.Value);
+                }
 
                 return result_exe;
             }

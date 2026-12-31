@@ -69,13 +69,13 @@ namespace WebApi.Api.CustomerInventory
             {
                 string dateThreshold = DateTime.Now.AddDays(-10).ToString("yyyyMMddHHmmss");
 
-                var sessions = db.v_SESS
+                var sessions_not_close = db.v_SESS
                     .Where(s => s.SAREAID == AreaId
-                             && s.SESSEND == null
+                             && s.SALESCOUNT == null
                              && s.SESSSTART.CompareTo(dateThreshold) >= 0) // SQL: SESSSTART >= '20260327...'
                     .Any();
 
-                return !sessions;
+                return !sessions_not_close;
             }
         }
     }
